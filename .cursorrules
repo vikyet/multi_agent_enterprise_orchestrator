@@ -1,0 +1,91 @@
+# Hybrid AI Orchestrator
+
+This project is a hybrid AI orchestrator with a Java control plane and a Python agentic reasoning layer. Follow these rules for all code and design decisions.
+
+---
+
+## Stack & Versions
+
+- **Control plane**: Spring Boot 3.4, Java 21
+- **Agentic layer**: FastAPI, LangGraph, Python 3.11
+- **Cross-layer communication**: gRPC only (no REST between Java ↔ Python for orchestration)
+
+---
+
+## Java (Control Plane)
+
+### Orchestration Libraries
+
+- Use **Spring AI** for AI integration, prompt management, and model abstraction.
+- Use **LangChain4j** for chains, tools, and agent orchestration on the Java side.
+- Do not introduce other Java AI orchestration libraries unless explicitly required.
+
+### Design Principles
+
+- Apply **SOLID**:
+  - **S**ingle Responsibility: one clear purpose per class/component.
+  - **O**pen/Closed: extend via interfaces and composition, not by modifying core classes.
+  - **L**iskov Substitution: implementations must be substitutable for their abstractions.
+  - **I**nterface Segregation: small, focused interfaces; no “god” interfaces.
+  - **D**ependency Inversion: depend on abstractions (interfaces); inject via constructor.
+- Prefer interfaces for services that call AI or gRPC; keep implementations swappable and testable.
+
+### gRPC (Java Side)
+
+- All calls from the control plane to the Python agentic layer must go through **gRPC** (generated stubs from `.proto` definitions).
+- Do not use REST or raw HTTP for Java → Python orchestration; reserve REST for external or admin APIs only.
+
+---
+
+## Python (Agentic Reasoning Layer)
+
+### Orchestration
+
+- Use **LangGraph** for all stateful multi-agent workflows (state graphs, conditional edges, persistence).
+- Use **FastAPI** for HTTP entrypoints (e.g. health, admin, or non-gRPC endpoints); agent workflows are invoked via gRPC from Java.
+
+### Design Principles
+
+- Prefer **functional and typed** patterns:
+  - Type hints on all public functions, parameters, and return types.
+  - Prefer pure functions and immutable data where possible; use `TypedDict` or Pydantic for state/shared structures.
+  - Compose behavior with small, testable functions and clear data flow.
+- Model agent state explicitly (e.g. Pydantic models or TypedDicts) and keep graph nodes focused and side-effect-free where practical.
+
+### gRPC (Python Side)
+
+- Expose agent workflows and reasoning entrypoints as **gRPC services** (implement generated servicers from shared `.proto` files).
+- Ensure request/response types and error handling align with the Java gRPC client.
+
+---
+
+## AI Features & Evaluation
+
+- **Every** AI feature (prompts, chains, agents, tools) must include an **evaluation step**.
+- Use the **LLM-as-a-Judge** pattern for evaluation:
+  - Define clear evaluation criteria (e.g. correctness, safety, relevance, format).
+  - Use a dedicated judge call (LLM or scoring step) that consumes model output and optional context, and produces a structured score or pass/fail.
+  - Log or persist evaluation results for monitoring and iteration.
+- Do not ship AI capabilities without a corresponding evaluation path (even if minimal at first).
+
+---
+
+## Documentation (README.md & Architecture)
+
+- **Main README.md** must be created and kept up to date. It must cover:
+  - **Architecture**: High-level system architecture (control plane vs agentic layer, gRPC boundary, external dependencies).
+  - **System design**: Key components, responsibilities, and how Java and Python interact (proto contracts, service boundaries).
+  - **Complex flow logic**: For any non-trivial flow (multi-step orchestration, agent workflows, evaluation pipelines), document the flow in prose and with diagrams so future changes are safe and understandable.
+- **Use Mermaid diagrams** wherever they add clarity:
+  - **Architecture**: `flowchart` or `C4Context` for component/view overview; sequence diagrams for request flow across Java ↔ Python.
+  - **System design**: `flowchart` for component relationships; `sequenceDiagram` for gRPC call flows and error paths.
+  - **Complex flows**: `flowchart` or `stateDiagram-v2` for LangGraph workflows, decision branches, and LLM-as-a-Judge evaluation steps.
+- When adding or changing architecture, system boundaries, or complex flows, **update README.md and the relevant Mermaid diagrams** in the same change (or in an immediate follow-up). Do not leave documentation stale.
+
+---
+
+## Cross-Cutting
+
+- **Proto-first**: Define shared `.proto` files for Java ↔ Python communication; generate client/server code for both languages and keep schemas in sync.
+- **Naming**: Use consistent, domain-driven names (e.g. “orchestrator”, “workflow”, “agent”, “evaluation”) across both codebases.
+- **Secrets & config**: Never commit API keys or secrets; use environment variables or a secret manager; keep model and judge configuration externalized.
