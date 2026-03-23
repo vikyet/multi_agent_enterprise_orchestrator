@@ -1,0 +1,17 @@
+# Local config (credentials)
+src/main/resources/application-local.yml
+application-local.yml
+
+# Build
+target/
+!.mvn/wrapper/maven-wrapper.jar
+
+# IDE
+.idea/
+*.iml
+.vscode/
+*.swp
+*~
+
+# Logs
+*.log

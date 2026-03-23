@@ -1,0 +1,18 @@
+# Copy to application-local.yml and fill in your local credentials.
+# application-local.yml is gitignored.
+#
+#   cp application-local.yml.example application-local.yml
+#
+# Activate when running: -Dspring.profiles.active=local
+
+spring:
+  datasource:
+    url: jdbc:mysql://localhost:3306/aegis?useUnicode=true&characterEncoding=utf8&serverTimezone=UTC
+    username: root
+    password: your_local_password
+
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      password:

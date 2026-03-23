@@ -1,0 +1,51 @@
+spring:
+  application:
+    name: aegis-mcp-server
+
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      timeout: 2000ms
+
+  datasource:
+    url: jdbc:mysql://localhost:3306/aegis?useUnicode=true&characterEncoding=utf8&serverTimezone=UTC
+    username: ${MYSQL_USER:root}
+    password: ${MYSQL_PASSWORD:}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      maximum-pool-size: 10
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+        dialect: org.hibernate.dialect.MySQLDialect
+    open-in-view: false
+
+# MCP Server: Streamable HTTP transport
+spring.ai.mcp.server:
+  protocol: STREAMABLE
+  name: aegis-mcp-server
+  version: 1.0.0
+  type: SYNC
+  instructions: >
+    This MCP server exposes Vendor and Invoices data from the Aegis database.
+    Use Resources to read vendor:// and invoice:// data; use Tools to query and list vendors and invoices.
+  annotation-scanner:
+    enabled: true
+  capabilities:
+    resource: true
+    tool: true
+    prompt: false
+    completion: false
+  streamable-http:
+    mcp-endpoint: /mcp
+    keep-alive-interval: 30s
+
+server:
+  port: ${SERVER_PORT:8080}

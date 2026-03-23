@@ -1,0 +1,28 @@
+[project]
+name = "aegis-agent-python"
+version = "0.1.0"
+description = "Aegis LangGraph workflow: Auditor, Research, Supervisor, human approval"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "langgraph>=0.2.0",
+    "langchain-core>=0.3.0",
+    "langchain-openai>=0.2.0",
+    "tavily-python>=0.5.0",
+    "httpx>=0.27.0",
+    "pydantic>=2.0",
+    "python-dotenv>=1.0.0",
+    "deepeval>=0.21.0",
+    "openai>=1.0.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest", "pytest-asyncio", "pytest-timeout"]
+ui = ["streamlit>=1.28", "pandas>=2.0"]
+
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
